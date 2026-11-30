@@ -87,6 +87,25 @@ const EXERCISES = [
   }
 ];
 
+EXERCISES.push(
+{number:13,name:"Bulgarsk splittknebøy",focus:"Ettbeinsstyrke",short:"6–8 per bein",description:"Bakre fot på stabil benk. Senk kontrollert og press opp."},
+{number:14,name:"Nordic hamstring",focus:"Bakside lår",short:"2–4 kontrollerte repetisjoner",description:"Makker holder anklene sikkert. Brems fremover og ta imot med hendene."},
+{number:15,name:"Push-ups",focus:"Overkropp",short:"8–12 gode repetisjoner",description:"Hold kroppen rett. Tilpass med hendene på benk."},
+{number:16,name:"Step-up på benk",focus:"Ettbeinsstyrke",short:"8 per bein",description:"Hele foten på stabil benk. Press opp med fremre bein."},
+{number:17,name:"Ettbeins knebøy til benk",focus:"Beinstyrke",short:"6–10 per bein",description:"Senk kontrollert mot benken. Bruk støtte ved behov."},
+{number:18,name:"Roing / kroppshev",focus:"Overkropp",short:"6–12 repetisjoner",description:"Bruk kun sikkert kontrollert feste."},
+{number:19,name:"Dead bug",focus:"Kjerne",short:"6–8 per side",description:"Strekk motsatt arm og bein med korsryggen stabil."},
+{number:20,name:"5–10–5 retningsforandring",focus:"Hurtighet",short:"3–4 forsøk med pause",description:"Løp 5 m, vend 10 m motsatt vei, vend 5 m tilbake. Fri løpebane."},
+{number:21,name:"Kontrollert landing",focus:"Spenst",short:"3–4 kvalitetshopp",description:"Land mykt og stabilt før neste hopp."},
+{number:22,name:"Splittknebøy",focus:"Beinstyrke",short:"6–10 per bein",description:"Senk rolig og reis deg kontrollert."}
+);
+let assignments = [];
+try { const saved = JSON.parse(localStorage.getItem("intervall-exercise-selection-v1")); if(Array.isArray(saved)) assignments = saved; } catch (_) {}
+function selectedExercise(i) {
+  const value = assignments[i] ?? (i < 12 ? String(i+1) : "0");
+  return EXERCISES.find(e => String(e.number) === value);
+}
+function saveAssignments(){try{localStorage.setItem("intervall-exercise-selection-v1",JSON.stringify(assignments));}catch(_){}}
 const exerciseList = document.getElementById("exerciseList");
 const currentExercise = document.getElementById("currentExercise");
 const exerciseEyebrow = document.getElementById("exerciseEyebrow");
@@ -130,7 +149,7 @@ let lastExerciseKey = "";
 function updateCurrentExercise() {
   if (!currentExercise) return;
   const state = readStationState();
-  const exercise = EXERCISES[state.station - 1];
+  const exercise = selectedExercise(state.station - 1);
   const key = `${state.station}|${state.total}|${state.label}|${modeBadge?.textContent || ""}`;
   if (key === lastExerciseKey) return;
   lastExerciseKey = key;
@@ -143,14 +162,39 @@ function updateCurrentExercise() {
     return;
   }
 
-  exerciseEyebrow.textContent = `${state.label} · stasjon ${exercise.number}`;
+  exerciseEyebrow.textContent = `${state.label} · stasjon ${state.station}`;
   exerciseName.textContent = exercise.name;
   exerciseFocus.textContent = exercise.focus;
   exerciseCue.textContent = exercise.short;
 }
 
-renderExerciseLibrary();
-updateCurrentExercise();
+function renderStationPicker(){
+  const count = readConfig().stations;
+  const guide = exerciseList.closest("details");
+  guide.open = true;
+  guide.querySelector(".station-guide-title strong").textContent = "Velg øvelser · " + count + " stasjoner";
+  guide.querySelector(".station-guide-title span").textContent = "Velg en øvelse per stasjon. Oppsettet lagres på denne enheten.";
+  exerciseList.replaceChildren();
+  const preset = document.createElement("button");
+  preset.type="button"; preset.className="secondary-btn"; preset.textContent="G14 · anbefalte 5 stasjoner";
+  preset.onclick=()=>{assignments=["13","14","15","8","12"];writeConfig({...readConfig(),stations:5,work:60,rest:15,rounds:3,roundPause:60});saveSettings();saveAssignments();renderStationPicker();};
+  exerciseList.append(preset);
+  for(let i=0;i<count;i++){
+    const row=document.createElement("article");row.className="exercise-item";
+    const label=document.createElement("label");label.className="exercise-number";label.textContent=i+1;label.htmlFor="station-choice-"+i;
+    const wrap=document.createElement("div");wrap.className="exercise-copy";wrap.style.minWidth="0";wrap.style.flex="1";
+    const select=document.createElement("select");select.id=label.htmlFor;select.setAttribute("aria-label","Øvelse for stasjon "+(i+1));select.style.cssText="width:100%;min-height:48px;background:#14283d;color:#fff;border:1px solid #52718b;border-radius:10px;padding:8px;font:inherit";
+    select.add(new Option("Valgfri øvelse","0"));for(const e of EXERCISES)select.add(new Option(e.name,String(e.number)));
+    select.value=String(selectedExercise(i)?.number ?? 0);
+    const desc=document.createElement("p");desc.textContent=selectedExercise(i)?.description ?? "Valgfri øvelse.";
+    select.onchange=()=>{assignments[i]=select.value;saveAssignments();desc.textContent=selectedExercise(i)?.description ?? "Valgfri øvelse.";lastExerciseKey="";updateCurrentExercise();};
+    wrap.append(select,desc);row.append(label,wrap);exerciseList.append(row);
+  }
+  lastExerciseKey="";updateCurrentExercise();
+}
+renderStationPicker();
+els.stations.addEventListener("change",renderStationPicker);
+document.querySelectorAll(".preset").forEach(b=>b.addEventListener("click",renderStationPicker));
 
 if (stationMeta && modeBadge) {
   const observer = new MutationObserver(updateCurrentExercise);
