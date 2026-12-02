@@ -33,8 +33,8 @@ const EXERCISES = [
     "number": 5,
     "name": "Lengdehopp fra stillestående",
     "focus": "Spenst",
-    "short": "Eksplosivt frem · land mykt · hold balansen",
-    "description": "Stå med begge føtter i gulvet. Bruk armene og hopp langt frem. Land mykt med knær over tær og hold balansen i to sekunder. Gjør 4–6 kvalitetshopp, ikke hopp kontinuerlig."
+    "short": "4 kvalitetshopp · land mykt · hold balansen",
+    "description": "Stå med begge føtter i gulvet. Bruk armene og hopp langt frem. Land mykt med knær over tær og hold balansen i to sekunder. Gjør 4 kvalitetshopp, ikke hopp kontinuerlig."
   },
   {
     "number": 6,
@@ -61,8 +61,8 @@ const EXERCISES = [
     "number": 9,
     "name": "Skøytehopp",
     "focus": "Spenst og stabilitet",
-    "short": "Hopp sideveis · land på ett bein · kontroll",
-    "description": "Hopp fra ett bein til det andre sideveis. Finn balansen før neste hopp. Hold avstanden kort nok til å unngå nabostasjonen. Gjør 6–8 kontrollerte hopp per side."
+    "short": "4 hopp per side · land på ett bein · kontroll",
+    "description": "Hopp fra ett bein til det andre sideveis. Finn balansen før neste hopp. Hold avstanden kort nok til å unngå nabostasjonen. Gjør 4 kontrollerte hopp per side."
   },
   {
     "number": 10,
@@ -88,7 +88,7 @@ const EXERCISES = [
 ];
 
 EXERCISES.push(
-{number:13,name:"Bulgarsk splittknebøy",focus:"Ettbeinsstyrke",short:"6–8 per bein",description:"Bakre fot på stabil benk. Senk kontrollert og press opp."},
+{number:13,name:"Bulgarsk splittknebøy",focus:"Ettbeinsstyrke",short:"6–8 per bein",description:"Bakre fot på stabil benk eller lav, stabil ribbe (ca. 20–30 cm). Senk kontrollert og press opp med fremre bein."},
 {number:14,name:"Nordic hamstring",focus:"Bakside lår",short:"2–4 kontrollerte repetisjoner",description:"Makker holder anklene sikkert. Brems fremover og ta imot med hendene."},
 {number:15,name:"Push-ups",focus:"Overkropp",short:"8–12 gode repetisjoner",description:"Hold kroppen rett. Tilpass med hendene på benk."},
 {number:16,name:"Step-up på benk",focus:"Ettbeinsstyrke",short:"8 per bein",description:"Hele foten på stabil benk. Press opp med fremre bein."},
@@ -97,7 +97,8 @@ EXERCISES.push(
 {number:19,name:"Dead bug",focus:"Kjerne",short:"6–8 per side",description:"Strekk motsatt arm og bein med korsryggen stabil."},
 {number:20,name:"5–10–5 retningsforandring",focus:"Hurtighet",short:"3–4 forsøk med pause",description:"Løp 5 m, vend 10 m motsatt vei, vend 5 m tilbake. Fri løpebane."},
 {number:21,name:"Kontrollert landing",focus:"Spenst",short:"3–4 kvalitetshopp",description:"Land mykt og stabilt før neste hopp."},
-{number:22,name:"Splittknebøy",focus:"Beinstyrke",short:"6–10 per bein",description:"Senk rolig og reis deg kontrollert."}
+{number:22,name:"Splittknebøy",focus:"Beinstyrke",short:"6–10 per bein",description:"Senk rolig og reis deg kontrollert."},
+{number:23,name:"Knebøy med hopp",focus:"Spenst",short:"5 kvalitetshopp · hvil mellom hoppene",description:"Senk deg i knebøy, hopp eksplosivt opp og land mykt med knær over tær. Finn balansen før neste hopp."}
 );
 let assignments = [];
 try { const saved = JSON.parse(localStorage.getItem("intervall-exercise-selection-v1")); if(Array.isArray(saved)) assignments = saved; } catch (_) {}
@@ -179,6 +180,19 @@ function renderStationPicker(){
   preset.type="button"; preset.className="secondary-btn"; preset.textContent="G14 · anbefalte 5 stasjoner";
   preset.onclick=()=>{assignments=["13","14","15","8","12"];writeConfig({...readConfig(),stations:5,work:60,rest:15,rounds:3,roundPause:60});saveSettings();saveAssignments();renderStationPicker();};
   exerciseList.append(preset);
+  for (const [label, ids, rounds] of [
+    ["G14 · 6 styrkestasjoner", ["13","14","15","8","12","18"], 3],
+    ["G14 · 9 stasjoner (spenst + styrke)", ["23","5","9","13","14","15","8","12","18"], 2]
+  ]) {
+    const button = document.createElement("button");
+    button.type = "button"; button.className = "secondary-btn"; button.textContent = label;
+    button.onclick = () => {
+      assignments = ids.slice();
+      writeConfig({...readConfig(), stations:ids.length, work:60, rest:15, rounds, roundPause:60});
+      saveSettings(); saveAssignments(); renderStationPicker();
+    };
+    exerciseList.append(button);
+  }
   for(let i=0;i<count;i++){
     const row=document.createElement("article");row.className="exercise-item";
     const label=document.createElement("label");label.className="exercise-number";label.textContent=i+1;label.htmlFor="station-choice-"+i;
