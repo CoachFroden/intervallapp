@@ -274,3 +274,25 @@ function buildTrainingPrint(){
 }
 printButton.addEventListener("click",()=>{buildTrainingPrint();window.print();});
 window.addEventListener("beforeprint",buildTrainingPrint);
+
+const savedPlanKey="intervall-saved-plans-v1";
+let savedPlans=[];
+try{const data=JSON.parse(localStorage.getItem(savedPlanKey));if(Array.isArray(data))savedPlans=data;}catch(_){}
+const planPanel=document.createElement("details");
+planPanel.style.cssText="margin:12px 0;padding:12px;border:1px solid #52718b;border-radius:12px";
+const planTitle=document.createElement("summary");planTitle.textContent="Mine treningsoppsett";planTitle.style.cssText="cursor:pointer;font-weight:bold";
+const planBody=document.createElement("div");planBody.style.cssText="display:grid;gap:8px;margin-top:12px";
+const planName=document.createElement("input");planName.placeholder="Navn på oppsett";planName.maxLength=80;planName.setAttribute("aria-label","Navn på treningsoppsett");
+const planSelect=document.createElement("select");planSelect.setAttribute("aria-label","Lagrede treningsoppsett");
+for(const el of [planName,planSelect])el.style.cssText="width:100%;box-sizing:border-box;min-height:44px;background:#14283d;color:white;border:1px solid #52718b;border-radius:8px;padding:8px;font:inherit";
+const makePlanButton=(label)=>{const b=document.createElement("button");b.type="button";b.textContent=label;b.style.cssText="min-height:44px;border:1px solid #52718b;border-radius:8px;background:#20384e;color:white;padding:8px;font:inherit";return b;};
+const savePlan=makePlanButton("Lagre gjeldende oppsett"),loadPlan=makePlanButton("Hent oppsett"),deletePlan=makePlanButton("Slett");
+const planActions=document.createElement("div");planActions.style.cssText="display:grid;grid-template-columns:2fr 1fr;gap:8px";planActions.append(loadPlan,deletePlan);
+planBody.append(planName,savePlan,planSelect,planActions);planPanel.append(planTitle,planBody);printButton.before(planPanel);
+function refreshPlans(id=""){planSelect.replaceChildren(new Option("Velg lagret oppsett",""));for(const p of savedPlans)planSelect.add(new Option(p.name,p.id));planSelect.value=id;loadPlan.disabled=deletePlan.disabled=!planSelect.value;}
+function persistPlans(next){try{localStorage.setItem(savedPlanKey,JSON.stringify(next));savedPlans=next;return true;}catch(_){showToast("Kunne ikke lagre oppsett på denne enheten.");return false;}}
+planSelect.onchange=()=>{loadPlan.disabled=deletePlan.disabled=!planSelect.value;};
+savePlan.onclick=()=>{const name=planName.value.trim();if(!name){planName.focus();showToast("Skriv inn et navn først.");return;}const old=savedPlans.find(p=>p.name.toLowerCase()===name.toLowerCase());if(old&&!window.confirm("Overskrive "+old.name+"?"))return;const c=readConfig();const p={id:old?.id||Date.now().toString(36)+Math.random().toString(36).slice(2),name,config:c,exercises:Array.from({length:c.stations},(_,i)=>String(selectedExercise(i)?.number??0))};if(persistPlans([...savedPlans.filter(x=>x.id!==p.id),p])){refreshPlans(p.id);showToast("Oppsett lagret.");}};
+loadPlan.onclick=()=>{const p=savedPlans.find(x=>x.id===planSelect.value);if(!p)return;writeConfig(p.config);assignments=p.exercises.slice();saveSettings();renderStationPicker();planName.value=p.name;showToast("Oppsett hentet.");};
+deletePlan.onclick=()=>{const p=savedPlans.find(x=>x.id===planSelect.value);if(p&&window.confirm("Slette "+p.name+"?")&&persistPlans(savedPlans.filter(x=>x.id!==p.id))){refreshPlans();showToast("Oppsett slettet.");}};
+refreshPlans();
