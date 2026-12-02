@@ -200,7 +200,14 @@ function renderStationPicker(){
     select.value=String(selectedExercise(i)?.number ?? 0);
     const desc=document.createElement("p");desc.textContent=selectedExercise(i)?.description ?? "Valgfri øvelse.";
     select.onchange=()=>{assignments[i]=select.value;saveAssignments();renderStationPicker();document.getElementById("station-choice-"+i)?.focus();};
-    wrap.append(select,desc);row.append(label,wrap);exerciseList.append(row);
+    const details=document.createElement("details");
+    details.style.cssText="margin-top:6px;width:100%";
+    const summary=document.createElement("summary");
+    summary.textContent="Vis forklaring";
+    summary.style.cssText="cursor:pointer;font-size:12px;color:#a9c1d5";
+    details.addEventListener("toggle",()=>{summary.textContent=details.open?"Skjul forklaring":"Vis forklaring";});
+    details.append(summary,desc);
+    wrap.append(select,details);row.append(label,wrap);exerciseList.append(row);
   }
   lastExerciseKey="";updateCurrentExercise();
 }
