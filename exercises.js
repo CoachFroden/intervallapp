@@ -10,10 +10,10 @@ const EXERCISES = [
   },
   {
     "number": 2,
-    "name": "Medisinballkast / Armhevinger",
-    "focus": "Innkastkraft og overkropp",
-    "short": "Medisinball: 4–6 eksplosive kast · eller 6–12 armhevinger",
-    "description": "Alternativ A – Medisinballkast over hodet (for lengre innkast): Stå stødig med en lett medisinball, gjerne 1–2 kg. Før ballen bak hodet og kast eksplosivt fremover mot en vegg som tåler kast, eller til en partner på trygg avstand. Bruk hele kroppen og gjennomfør 4–6 kvalitetskast med god pause. Unngå å kaste kontinuerlig gjennom hele intervallet. Alternativ B – Armhevinger: Hold kroppen rett, senk brystet kontrollert og press opp igjen. Bruk benk eller vegg som lettere variant. Gjør 6–12 gode repetisjoner. Velg én variant per runde. Tren også ekte innkast med fotball for å forbedre teknikken."
+    "name": "Medisinballkast",
+    "focus": "Innkastkraft",
+    "short": "4–6 eksplosive kast med pause",
+    "description": "Kast en lett medisinball over hodet mot egnet vegg eller makker på trygg avstand. Hvil mellom kastene."
   },
   {
     "number": 3,
@@ -38,10 +38,10 @@ const EXERCISES = [
   },
   {
     "number": 6,
-    "name": "Hamstring walkouts / Nordic hamstring",
+    "name": "Hamstring walkouts",
     "focus": "Bakside lår",
-    "short": "Walkouts nå · Nordic med sikkert ankel-feste senere",
-    "description": "Alternativ A – Hamstring walkouts (uten utstyr): Ligg på ryggen med bøyde knær og hælene i gulvet. Løft hoften og gå med små hælsteg rolig utover og tilbake. Start med 4–6 kontrollerte repetisjoner. Alternativ B – Nordic hamstring (når sikkert feste er klart): Stå på knærne på matte med anklene godt festet. Len kroppen rolig frem, brems med bakside lår og ta imot med hendene. Start med 2–4 korte, kontrollerte repetisjoner. Stopp ved smerte. Bruk kun feste som er kontrollert for belastning og stabilitet."
+    "short": "4–6 kontrollerte repetisjoner",
+    "description": "Ligg på ryggen med bøyde knær. Løft hoften og gå med små hælsteg utover og tilbake."
   },
   {
     "number": 7,
@@ -90,7 +90,7 @@ const EXERCISES = [
 EXERCISES.push(
 {number:13,name:"Bulgarsk splittknebøy",focus:"Ettbeinsstyrke",short:"6–8 per bein",description:"Bakre fot på stabil benk eller lav, stabil ribbe (ca. 20–30 cm). Senk kontrollert og press opp med fremre bein."},
 {number:14,name:"Nordic hamstring",focus:"Bakside lår",short:"2–4 kontrollerte repetisjoner",description:"Makker holder anklene sikkert. Brems fremover og ta imot med hendene."},
-{number:15,name:"Push-ups",focus:"Overkropp",short:"8–12 gode repetisjoner",description:"Hold kroppen rett. Tilpass med hendene på benk."},
+{number:15,name:"Armhevinger (push-ups)",focus:"Overkropp",short:"8–12 gode repetisjoner",description:"Hold kroppen rett. Tilpass med hendene på benk."},
 {number:16,name:"Step-up på benk",focus:"Ettbeinsstyrke",short:"8 per bein",description:"Hele foten på stabil benk. Press opp med fremre bein."},
 {number:17,name:"Ettbeins knebøy til benk",focus:"Beinstyrke",short:"6–10 per bein",description:"Senk kontrollert mot benken. Bruk støtte ved behov."},
 {number:18,name:"Roing / kroppshev",focus:"Overkropp",short:"6–12 repetisjoner",description:"Bruk kun sikkert kontrollert feste."},
@@ -175,6 +175,13 @@ function renderStationPicker(){
   guide.open = true;
   guide.querySelector(".station-guide-title strong").textContent = "Velg øvelser · " + count + " stasjoner";
   guide.querySelector(".station-guide-title span").textContent = "Velg en øvelse per stasjon. Oppsettet lagres på denne enheten.";
+  const used = new Set();
+  for(let i=0;i<count;i++){
+    const id=String(selectedExercise(i)?.number ?? 0);
+    assignments[i]=id!=="0" && used.has(id) ? "0" : id;
+    if(assignments[i]!=="0") used.add(assignments[i]);
+  }
+  saveAssignments();
   exerciseList.replaceChildren();
   const preset = document.createElement("button");
   preset.type="button"; preset.className="secondary-btn"; preset.textContent="G14 · anbefalte 5 stasjoner";
@@ -198,10 +205,18 @@ function renderStationPicker(){
     const label=document.createElement("label");label.className="exercise-number";label.textContent=i+1;label.htmlFor="station-choice-"+i;
     const wrap=document.createElement("div");wrap.className="exercise-copy";wrap.style.minWidth="0";wrap.style.flex="1";
     const select=document.createElement("select");select.id=label.htmlFor;select.setAttribute("aria-label","Øvelse for stasjon "+(i+1));select.style.cssText="width:100%;min-height:48px;background:#14283d;color:#fff;border:1px solid #52718b;border-radius:10px;padding:8px;font:inherit";
-    select.add(new Option("Valgfri øvelse","0"));for(const e of EXERCISES)select.add(new Option(e.name,String(e.number)));
+    select.add(new Option("Valgfri øvelse","0"));
+    for(const e of EXERCISES){
+      const id=String(e.number);
+      const other=assignments.slice(0,count).findIndex((v,j)=>j!==i && v===id);
+      const option=new Option(e.name+(other>=0?" · valgt på stasjon "+(other+1):""),id);
+      option.disabled=other>=0;
+      if(option.disabled) option.style.color="#8293a5";
+      select.add(option);
+    }
     select.value=String(selectedExercise(i)?.number ?? 0);
     const desc=document.createElement("p");desc.textContent=selectedExercise(i)?.description ?? "Valgfri øvelse.";
-    select.onchange=()=>{assignments[i]=select.value;saveAssignments();desc.textContent=selectedExercise(i)?.description ?? "Valgfri øvelse.";lastExerciseKey="";updateCurrentExercise();};
+    select.onchange=()=>{assignments[i]=select.value;saveAssignments();renderStationPicker();document.getElementById("station-choice-"+i)?.focus();};
     wrap.append(select,desc);row.append(label,wrap);exerciseList.append(row);
   }
   lastExerciseKey="";updateCurrentExercise();
