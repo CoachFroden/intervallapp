@@ -262,8 +262,8 @@ function buildTrainingPrint(){
     if(e){add("p",e.focus,item);}
   }
   add("h2","4. Avslutning");
-  add("p","Plankestafett: Del inn i jevnstore lag. Én løper rundt en kjegle 10–15 m unna mens resten holder planken. Bytt løper ved retur. Korte runder med pauser.");
-  add("p","Rolig nedtrapping, lett tøying og oppsummering.");
+  add("p","Fotballaktivitet: Fotballtennis, 3 mot 3 eller annen fotballaktivitet.");
+  add("p","Tøying.");
 }
 printButton.addEventListener("click",()=>{buildTrainingPrint();window.print();});
 window.addEventListener("beforeprint",buildTrainingPrint);
