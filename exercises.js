@@ -183,23 +183,6 @@ function renderStationPicker(){
   }
   saveAssignments();
   exerciseList.replaceChildren();
-  const preset = document.createElement("button");
-  preset.type="button"; preset.className="secondary-btn"; preset.textContent="G14 · anbefalte 5 stasjoner";
-  preset.onclick=()=>{assignments=["13","14","15","8","12"];writeConfig({...readConfig(),stations:5,work:60,rest:15,rounds:3,roundPause:60});saveSettings();saveAssignments();renderStationPicker();};
-  exerciseList.append(preset);
-  for (const [label, ids, rounds] of [
-    ["G14 · 6 styrkestasjoner", ["13","14","15","8","12","18"], 3],
-    ["G14 · 9 stasjoner (spenst + styrke)", ["23","5","9","13","14","15","8","12","18"], 2]
-  ]) {
-    const button = document.createElement("button");
-    button.type = "button"; button.className = "secondary-btn"; button.textContent = label;
-    button.onclick = () => {
-      assignments = ids.slice();
-      writeConfig({...readConfig(), stations:ids.length, work:60, rest:15, rounds, roundPause:60});
-      saveSettings(); saveAssignments(); renderStationPicker();
-    };
-    exerciseList.append(button);
-  }
   for(let i=0;i<count;i++){
     const row=document.createElement("article");row.className="exercise-item";
     const label=document.createElement("label");label.className="exercise-number";label.textContent=i+1;label.htmlFor="station-choice-"+i;
