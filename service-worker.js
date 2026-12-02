@@ -1,4 +1,4 @@
-const CACHE_NAME = "intervall-v8";
+const CACHE_NAME = "intervall-v9";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -6,7 +6,7 @@ const APP_SHELL = [
   "./station-guide.css",
   "./app.js",
   "./exercises.js",
-  "./exercises.js?v=20261202-1",
+  "./exercises.js?v=20261202-2",
   "./app.js?v=20261114-6",
   "./manifest.json",
   "./icon-180.png",
