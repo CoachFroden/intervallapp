@@ -213,3 +213,58 @@ if (stationMeta && modeBadge) {
   observer.observe(stationMeta, { childList: true, characterData: true, subtree: true });
   observer.observe(modeBadge, { childList: true, characterData: true, subtree: true });
 }
+
+const printButton=document.createElement("button");
+printButton.type="button";
+printButton.className="secondary-btn";
+printButton.textContent="Skriv ut / Lagre som PDF";
+printButton.style.cssText="width:100%;margin:12px 0;min-height:48px";
+els.start.before(printButton);
+const printSheet=document.createElement("section");
+printSheet.id="training-print-sheet";
+document.body.append(printSheet);
+const printStyle=document.createElement("style");
+printStyle.textContent=`
+#training-print-sheet{display:none}
+@page{size:A4;margin:15mm}
+@media print{
+html,body{background:white!important;color:#182536!important;display:block!important;height:auto!important;overflow:visible!important;margin:0!important;padding:0!important;color-scheme:light!important}
+body>*:not(#training-print-sheet){display:none!important}
+#training-print-sheet{display:block!important;font:10.5pt/1.4 Arial,sans-serif;color:#182536}
+#training-print-sheet h1{font-size:26pt;line-height:1.1;margin:0 0 6pt;color:#17354d}
+#training-print-sheet h2{font-size:14pt;border-bottom:1px solid #aab9c4;padding-bottom:4pt;margin:16pt 0 8pt;break-after:avoid;color:#17354d}
+#training-print-sheet h3{font-size:11pt;margin:0 0 3pt;color:#17354d}
+#training-print-sheet p{margin:3pt 0}
+#training-print-sheet article{break-inside:avoid;border-bottom:1px solid #dce3e8;padding:7pt 0}
+#training-print-sheet .print-meta{border-top:3px solid #17354d;border-bottom:1px solid #aab9c4;padding:8pt 0;margin:12pt 0}
+#training-print-sheet .print-cue{font-weight:bold}
+}
+`;
+document.head.append(printStyle);
+function buildTrainingPrint(){
+  const c=readConfig();
+  printSheet.replaceChildren();
+  const add=(tag,value,parent=printSheet,cls="")=>{const el=document.createElement(tag);el.textContent=value;if(cls)el.className=cls;parent.append(el);return el;};
+  add("h1","G14 · Innetrening");
+  add("p",new Date().toLocaleDateString("nb-NO",{day:"numeric",month:"long",year:"numeric"}));
+  add("h2","1. Oppvarming");
+  add("p","Standard oppvarming med rolig løp, dynamisk tøying og gradvis økende intensitet. Ca. 10 minutter.");
+  add("h2","2. Hurtighet og retningsforandring");
+  add("p","3 × 5 m reaksjonsstart · 3 × 10 m sprint · 3 × 5–10–5 m. God pause mellom forsøkene. Ca. 8 minutter.");
+  add("h2","3. Stasjonstrening");
+  const meta=add("div","",printSheet,"print-meta");
+  add("p",c.stations+" stasjoner · "+c.rounds+" runder · "+c.work+" sek arbeid · "+c.rest+" sek bytte · "+c.roundPause+" sek rundepause",meta,"print-cue");
+  add("p","Total stasjonstid inkl. klargjøring: "+formatDuration(workoutDurationMs(c)/1000+c.prep),meta);
+  add("p","Gjennomfør anbefalte repetisjoner med god teknikk. Hvil resten av arbeidsintervallet ved behov.");
+  for(let i=0;i<c.stations;i++){
+    const e=selectedExercise(i);
+    const item=add("article","");
+    add("h3",(i+1)+". "+(e?.name||"Valgfri øvelse"),item);
+    if(e){add("p",e.focus+" · "+e.short,item,"print-cue");add("p",e.description,item);}
+  }
+  add("h2","4. Avslutning");
+  add("p","Plankestafett: Del inn i jevnstore lag. Én løper rundt en kjegle 10–15 m unna mens resten holder planken. Bytt løper ved retur. Korte runder med pauser. Ca. 6 minutter.");
+  add("p","Rolig nedtrapping, lett tøying og oppsummering. Ca. 3 minutter.");
+}
+printButton.addEventListener("click",()=>{buildTrainingPrint();window.print();});
+window.addEventListener("beforeprint",buildTrainingPrint);
