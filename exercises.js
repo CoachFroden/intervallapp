@@ -96,7 +96,6 @@ EXERCISES.push(
 {number:18,name:"Roing / kroppshev",focus:"Overkropp",short:"6–12 repetisjoner",description:"Bruk kun sikkert kontrollert feste."},
 {number:19,name:"Dead bug",focus:"Kjerne",short:"6–8 per side",description:"Strekk motsatt arm og bein med korsryggen stabil."},
 {number:20,name:"5–10–5 retningsforandring",focus:"Hurtighet",short:"3–4 forsøk med pause",description:"Løp 5 m, vend 10 m motsatt vei, vend 5 m tilbake. Fri løpebane."},
-{number:21,name:"Kontrollert landing",focus:"Spenst",short:"3–4 kvalitetshopp",description:"Land mykt og stabilt før neste hopp."},
 {number:22,name:"Splittknebøy",focus:"Beinstyrke",short:"6–10 per bein",description:"Senk rolig og reis deg kontrollert."},
 {number:23,name:"Knebøy med hopp",focus:"Spenst",short:"5 kvalitetshopp · hvil mellom hoppene",description:"Senk deg i knebøy, hopp eksplosivt opp og land mykt med knær over tær. Finn balansen før neste hopp."}
 );
