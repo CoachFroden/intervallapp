@@ -247,9 +247,9 @@ function buildTrainingPrint(){
   const add=(tag,value,parent=printSheet,cls="")=>{const el=document.createElement(tag);el.textContent=value;if(cls)el.className=cls;parent.append(el);return el;};
   add("h1","G14 · Innetrening");
   add("h2","1. Oppvarming");
-  add("p","Standard oppvarming med rolig løp, dynamisk tøying og gradvis økende intensitet. Ca. 10 minutter.");
+  add("p","Standard oppvarming med rolig løp, dynamisk tøying og gradvis økende intensitet.");
   add("h2","2. Hurtighet og retningsforandring");
-  add("p","5 m reaksjonsstart · 10 m sprint · 5–10–5 m retningsforandring. God pause mellom forsøkene. Ca. 8 minutter.");
+  add("p","5 m reaksjonsstart · 10 m sprint · 5–10–5 m retningsforandring. God pause mellom forsøkene.");
   add("h2","3. Stasjonstrening");
   const meta=add("div","",printSheet,"print-meta");
   add("p",c.stations+" stasjoner · "+c.rounds+" runder · "+c.work+" sek arbeid · "+c.rest+" sek bytte · "+c.roundPause+" sek rundepause",meta,"print-cue");
@@ -262,8 +262,8 @@ function buildTrainingPrint(){
     if(e){add("p",e.focus,item);}
   }
   add("h2","4. Avslutning");
-  add("p","Plankestafett: Del inn i jevnstore lag. Én løper rundt en kjegle 10–15 m unna mens resten holder planken. Bytt løper ved retur. Korte runder med pauser. Ca. 6 minutter.");
-  add("p","Rolig nedtrapping, lett tøying og oppsummering. Ca. 3 minutter.");
+  add("p","Plankestafett: Del inn i jevnstore lag. Én løper rundt en kjegle 10–15 m unna mens resten holder planken. Bytt løper ved retur. Korte runder med pauser.");
+  add("p","Rolig nedtrapping, lett tøying og oppsummering.");
 }
 printButton.addEventListener("click",()=>{buildTrainingPrint();window.print();});
 window.addEventListener("beforeprint",buildTrainingPrint);
