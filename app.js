@@ -173,11 +173,11 @@ function playHalfwayCue() {
       const tone = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
       const at = start + offset;
-      tone.type = "sine";
-      tone.frequency.value = 1050;
+      tone.type = "square";
+      tone.frequency.value = 1500;
       gain.gain.setValueAtTime(0, at);
-      gain.gain.linearRampToValueAtTime(0.45, at + 0.008);
-      gain.gain.setValueAtTime(0.45, at + 0.065);
+      gain.gain.linearRampToValueAtTime(0.9, at + 0.008);
+      gain.gain.setValueAtTime(0.9, at + 0.065);
       gain.gain.linearRampToValueAtTime(0, at + 0.10);
       tone.connect(gain);
       gain.connect(audioCtx.destination);
