@@ -34,6 +34,7 @@ let totalWorkoutMs = 0;
 let loopId = null;
 let isPaused = false;
 let lastShownSecond = null;
+let halfwayPlayed = false;
 let audioCtx = null;
 let audioReady = false;
 let wakeLock = null;
@@ -164,6 +165,29 @@ function playSound(name) {
   } catch (error) { console.warn("Lydfeil", error); }
 }
 
+function playHalfwayCue() {
+  if (!audioCtx || audioCtx.state !== "running") return;
+  try {
+    const start = audioCtx.currentTime;
+    for (const offset of [0, 0.16]) {
+      const tone = audioCtx.createOscillator();
+      const gain = audioCtx.createGain();
+      const at = start + offset;
+      tone.type = "sine";
+      tone.frequency.value = 1050;
+      gain.gain.setValueAtTime(0, at);
+      gain.gain.linearRampToValueAtTime(0.45, at + 0.008);
+      gain.gain.setValueAtTime(0.45, at + 0.065);
+      gain.gain.linearRampToValueAtTime(0, at + 0.10);
+      tone.connect(gain);
+      gain.connect(audioCtx.destination);
+      tone.start(at);
+      tone.stop(at + 0.105);
+      tone.onended = () => { tone.disconnect(); gain.disconnect(); };
+    }
+  } catch (error) { console.warn("Halvveislyd", error); }
+}
+
 function vibrate(pattern = 35) {
   try { navigator.vibrate?.(pattern); } catch (_) {}
 }
@@ -217,6 +241,7 @@ function startSegment(nextMode, seconds, startAt = Date.now()) {
   segmentStartedAt = startAt;
   segmentEndsAt = startAt + segmentDurationMs;
   lastShownSecond = null;
+  halfwayPlayed = false;
   readyVoicePlayed = false;
   updateTimerUI(startAt);
 }
@@ -367,7 +392,14 @@ function updateTimerUI(now = Date.now()) {
   const pct = totalWorkoutMs > 0 ? (currentWorkoutElapsed / totalWorkoutMs) * 100 : 0;
   els.totalProgress.style.width = `${Math.max(0, Math.min(100, pct))}%`;
 
-  if (!isPaused) maybePlayCountdownCue(secondsLeft);
+  if (!isPaused) {
+    if (mode === "work" && !halfwayPlayed && remainingMs <= segmentDurationMs / 2) {
+      halfwayPlayed = true;
+      // Avoid stale cues after backgrounding, and overlap with the final countdown.
+      if (remainingMs > 3000 && segmentDurationMs / 2 - remainingMs < 1000) playHalfwayCue();
+    }
+    maybePlayCountdownCue(secondsLeft);
+  }
 }
 
 function togglePause() {
